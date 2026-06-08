@@ -1,6 +1,6 @@
 {
   "name": "shrink",
-  "version": "0.0.5",
+  "version": "1.0.0",
   "description": "Shrink your image sizes. Save bandwidth and serve images faster",
   "main": "index.js",
   "scripts": {
