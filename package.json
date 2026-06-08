@@ -4,7 +4,7 @@
   "description": "Shrink your image sizes. Save bandwidth and serve images faster",
   "main": "index.js",
   "scripts": {
-    "test": "npm test"
+    "test": "jest"
   },
   "repository": {
     "type": "git",
@@ -12,7 +12,10 @@
   },
   "keywords": [
     "shrink",
-    "images"
+    "images",
+    "compress",
+    "optimize",
+    "imagemin"
   ],
   "author": "Mohnish Thallavajhula <hi@iam.mt>",
   "license": "MIT",
@@ -22,9 +25,14 @@
   "homepage": "https://github.com/mohnish/shrink#readme",
   "dependencies": {
     "commander": "^2.15.1",
-    "guetzli": "^1.0.1",
-    "imagemin": "^5.3.1",
-    "imagemin-guetzli": "^1.0.0"
+    "imagemin": "^7.0.1",
+    "imagemin-gifsicle": "^5.2.0",
+    "imagemin-guetzli": "^1.0.0",
+    "imagemin-mozjpeg": "^7.0.0",
+    "imagemin-optipng": "^6.0.0",
+    "imagemin-pngquant": "^8.0.0",
+    "imagemin-svgo": "^8.0.0",
+    "imagemin-webp": "^6.1.0"
   },
   "devDependencies": {
     "jest": "^22.4.3"
