@@ -1,7 +1,7 @@
 # Shrink
-> Shrink the size of your images
+> Compress and optimize images from the command line
 
-The project is *WIP*. It'll be updated to include the API docs and steps needed during development.
+Shrink wraps [imagemin](https://github.com/imagemin/imagemin) to provide a simple CLI and Node.js API for compressing JPEGs, PNGs, GIFs, SVGs, and WebP images using best-in-class tools.
 
 ## Installation
 
@@ -9,47 +9,109 @@ The project is *WIP*. It'll be updated to include the API docs and steps needed 
 npm i -g shrink
 ```
 
-## Usage
+## CLI Usage
 
-- TODO
+```bash
+shrink <files...> [options]
+```
+
+### Options
+
+| Flag | Description | Default |
+|------|-------------|---------|
+| `-o, --output <dir>` | Output directory | `shrunk` |
+| `-t, --tool <name>` | Compression tool (see below) | `auto` |
+| `-q, --quality <num>` | Quality 1–100 (lossy tools) | `85` |
+| `-l, --level <num>` | Optimization level (lossless tools) | varies |
+
+### Tools
+
+| Name | Supports | Description |
+|------|----------|-------------|
+| `auto` | all | Pick best tool per file type |
+| `mozjpeg` | `.jpg`, `.jpeg` | Mozilla's JPEG encoder — good quality/speed balance |
+| `guetzli` | `.jpg`, `.jpeg` | Google's high-quality JPEG encoder (slow) |
+| `pngquant` | `.png` | Lossy PNG compression |
+| `optipng` | `.png` | Lossless PNG optimization |
+| `webp` | `.jpg`, `.jpeg`, `.png` | Convert images to WebP format |
+| `gifsicle` | `.gif` | GIF optimizer |
+| `svgo` | `.svg` | SVG optimizer |
+
+**Auto tool defaults:** `.jpg`/`.jpeg` → mozjpeg, `.png` → pngquant, `.gif` → gifsicle, `.svg` → svgo
+
+### Examples
+
+```bash
+# Compress all JPEGs into shrunk/ (auto tool)
+shrink *.jpg
+
+# Specify output directory
+shrink *.jpg -o compressed/
+
+# Use pngquant at quality 80
+shrink photo.png -t pngquant -q 80 -o out/
+
+# Convert JPEGs and PNGs to WebP
+shrink *.jpg *.png -t webp -o webp/
+
+# Lossless PNG optimization at level 5
+shrink *.png -t optipng -l 5
+```
+
+## Node.js API
+
+```js
+const shrink = require('shrink');
+
+// Basic usage — auto tool, output to shrunk/
+await shrink(['photo.jpg', 'banner.png'], 'output/');
+
+// With options
+await shrink(['photo.jpg'], 'output/', {
+  tool: 'mozjpeg',
+  quality: 75,
+});
+
+// Results
+const results = await shrink(['*.png'], 'compressed/');
+results.forEach(r => console.log(r.destinationPath));
+```
+
+### `shrink(patterns, outputDir, opts?)`
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `patterns` | `string \| string[]` | File paths or globs |
+| `outputDir` | `string` | Destination directory |
+| `opts.tool` | `string` | Tool name or `'auto'` (default) |
+| `opts.quality` | `number` | Quality 1–100 for lossy tools |
+| `opts.level` | `number` | Optimization level for lossless tools |
+
+Returns a `Promise<Array>` of imagemin result objects, each with a `destinationPath` property.
+
+### Accessing tool metadata
+
+```js
+const { TOOLS, AUTO_MAP } = require('shrink');
+
+console.log(TOOLS.mozjpeg.description); // "Mozilla's JPEG encoder..."
+console.log(AUTO_MAP['.png']);          // "pngquant"
+```
 
 ## Development
 
-- TODO
+```bash
+git clone https://github.com/mohnish/shrink.git
+cd shrink
+npm install
+```
 
-## Test
+## Tests
 
-- TODO
-
-## TODO
-
-- [ ] Add tests
-- [ ] Add docs
-- [ ] Add support for multiple image compression bins
-- [ ] Add support for directories
-- [ ] Clean up API to make it easier to use `shrink`
+```bash
+npm test
+```
 
 ## License
 
-(The MIT License)
-
-Copyright (c) 2018 Mohnish Thallavajhula &lt;hi@iam.mt&gt;
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-'Software'), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+MIT © [Mohnish Thallavajhula](https://iam.mt)
